@@ -42,7 +42,7 @@ if ($user !== null): ?>
     </p>
     <div class="mt-6 flex flex-col gap-2 sm:flex-row">
         <?= Html::a('Log in', ['/site/login'], ['class' => FormUi::buttonClass()]) ?>
-        <?= Html::a('Send a new link', ['/site/resend-verification'], ['class' => FormUi::buttonClass()]) ?>
+        <?= Html::a('Send a new link', ['/site/resend-verification-email'], ['class' => FormUi::buttonClass()]) ?>
     </div>
 <?php endif;
 
