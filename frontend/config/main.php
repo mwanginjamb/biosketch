@@ -72,7 +72,7 @@ return [
             'rules' => [
                 // Readable profile URL: /researcher/<username> (same page as researcher/view?id=<id>)
                 'tutorial' => 'site/tutorial',
-
+                'verify-email' => 'site/verify-email',
                 "researcher/<username:(?!(?i:{$reservedResearcherSlugs})$)[A-Za-z0-9._+\-]+>" => 'researcher/profile',
 
                 // API token issuance / revocation

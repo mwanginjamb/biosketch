@@ -1,18 +1,29 @@
 <?php
 
-declare(strict_types=1);
+/**
+ * @var yii\web\View    $this
+ * @var app\models\User $user
+ * @var string          $link
+ * @var int             $hours
+ */
 
 use yii\helpers\Html;
 
-/** @var yii\web\View $this */
-/** @var common\models\User $user */
-
-$verifyLink = Yii::$app->urlManager->createAbsoluteUrl(['site/verify-email', 'token' => $user->verification_token]);
+$this->title = 'Confirm your email';
 ?>
-<div class="verify-email">
-    <p>Hello <?= Html::encode(ucwords($user->username)) ?>,</p>
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#0f172a;max-width:560px;">
+    <p>Hi
+        <?= Html::encode(ucwords($user->username)) ?>,
+    </p>
+    <p>Thanks for signing up for
+        <?= Html::encode(Yii::$app->name) ?>. Open the link below, then press
+        <strong>Confirm my email</strong> on the page to activate your account.
+    </p>
 
-    <p>Follow the link below to verify your email:</p>
+    <?= $this->render('_button', ['link' => $link, 'label' => 'Confirm my email']) ?>
 
-    <p><?= Html::a(Html::encode($verifyLink), $verifyLink) ?></p>
+    <p style="font-size:13px;color:#64748b;">The link works for
+        <?= (int) $hours ?> hours. If you didn't create an account,
+        ignore this email: nothing happens unless the button on the page is pressed.
+    </p>
 </div>

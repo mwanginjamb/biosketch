@@ -233,4 +233,18 @@ class User extends ActiveRecord implements IdentityInterface
     {
         return $this->hasOne(\frontend\models\Researcher::class, ['user_id' => 'id']);
     }
+
+    /** Activates the account and burns the confirmation token. */
+    public function markEmailVerified(): void
+    {
+        $this->status = self::STATUS_ACTIVE;
+        // $this->email_verified_at = self::now();
+        $this->verification_token = null;
+    }
+
+    /** All timestamps are stored in UTC, matching SignRequest. */
+    public static function now(): string
+    {
+        return gmdate('Y-m-d H:i:s');
+    }
 }

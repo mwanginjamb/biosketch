@@ -32,6 +32,10 @@ use yii\web\Response;
  */
 class SiteController extends Controller
 {
+    /** Max employee lookups per client IP within LOOKUP_WINDOW seconds. */
+    private const LOOKUP_LIMIT = 20;
+    private const LOOKUP_WINDOW = 600;
+
     public function __construct(
         $id,
         $module,
@@ -324,22 +328,22 @@ class SiteController extends Controller
      * @return Response
      * @throws BadRequestHttpException
      */
-    public function actionVerifyEmail(string $token): Response
-    {
-        try {
-            $model = new VerifyEmailForm($token);
-        } catch (InvalidArgumentException $e) {
-            throw new BadRequestHttpException($e->getMessage());
-        }
+    /* public function actionVerifyEmail(string $token): Response
+     {
+         try {
+             $model = new VerifyEmailForm($token);
+         } catch (InvalidArgumentException $e) {
+             throw new BadRequestHttpException($e->getMessage());
+         }
 
-        if ($model->verifyEmail()) {
-            Yii::$app->session->setFlash('success', 'Your email has been confirmed!');
-            return $this->goHome();
-        }
+         if ($model->verifyEmail()) {
+             Yii::$app->session->setFlash('success', 'Your email has been confirmed!');
+             return $this->goHome();
+         }
 
-        Yii::$app->session->setFlash('error', 'Sorry, we are unable to verify your account with provided token.');
-        return $this->goHome();
-    }
+         Yii::$app->session->setFlash('error', 'Sorry, we are unable to verify your account with provided token.');
+         return $this->goHome();
+     }*/
 
     /**
      * Resend verification email
@@ -402,7 +406,48 @@ class SiteController extends Controller
         ];
     }
 
-    /** Max employee lookups per client IP within LOOKUP_WINDOW seconds. */
-    private const LOOKUP_LIMIT = 20;
-    private const LOOKUP_WINDOW = 600;
+    public function actionVerifyEmail(): Response|string
+    {
+        $this->layout = 'guest';
+        $this->protectTokenPage();
+
+        if (!$this->request->isPost) {
+            $token = (string) $this->request->get('token', '');
+            $user = User::findByVerificationToken($token);
+
+            return $this->render('verify-email', ['user' => $user, 'token' => $token]);
+        }
+
+        $user = User::findByVerificationToken((string) $this->request->post('token', ''));
+        if ($user === null) {
+            // Already used, replaced by a newer link, or expired.
+            return $this->render('verify-email', ['user' => null, 'token' => '']);
+        }
+
+        $user->markEmailVerified();
+        $user->save(false);
+        // Yii::$app->session->remove(self::SESSION_PENDING_EMAIL);
+
+        if (Yii::$app->user->isGuest || (int) Yii::$app->user->id === (int) $user->id) {
+            Yii::$app->user->login($user);
+            // $user->updateAttributes(['last_login_at' => User::now()]);
+        }
+        Yii::$app->session->setFlash('success', 'Your email is confirmed. Welcome to ' . Yii::$app->name . '!');
+
+        return $this->goHome();
+    }
+
+
+    // ------------------------------------------------------------------ Helpers
+
+    /** Pages whose URL carries a secret token must not leak it or be stored. */
+    private function protectTokenPage(): void
+    {
+        $headers = $this->response->headers;
+        $headers->set('Referrer-Policy', 'no-referrer');
+        $headers->set('Cache-Control', 'no-store, max-age=0');
+        $headers->set('X-Robots-Tag', 'noindex, nofollow');
+        $this->view->registerMetaTag(['name' => 'referrer', 'content' => 'no-referrer']);
+        $this->view->registerMetaTag(['name' => 'robots', 'content' => 'noindex, nofollow']);
+    }
 }

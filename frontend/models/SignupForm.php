@@ -8,6 +8,7 @@ use common\components\RbacHelper;
 use common\models\User;
 use Yii;
 use yii\base\Model;
+use yii\helpers\Url;
 use yii\httpclient\Client;
 use yii\httpclient\CurlTransport;
 use yii\mail\MailerInterface;
@@ -148,7 +149,12 @@ class SignupForm extends Model
         return $mailer
             ->compose(
                 ['html' => 'emailVerify-html', 'text' => 'emailVerify-text'],
-                ['user' => $user],
+                [
+                    'user' => $user,
+                    'link' => Url::to(['/site/verify-email', 'token' => $user->verification_token], true),
+                    'hours' => (int) round((Yii::$app->params['user.emailVerificationTokenExpire'] ?? 172800) / 3600)
+                ],
+
             )
             ->setFrom([$supportEmail => $appName . ' robot'])
             ->setTo($this->email)
