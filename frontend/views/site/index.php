@@ -19,7 +19,7 @@ $this->title = 'List of Pulished BioSketches';
         </div>
 
         <?php if (Yii::$app->user->can(RbacHelper::PERM_CREATE)): ?>
-        <?= Html::a(' <span class="material-symbols-outlined">add_circle</span> Create New', ['researcher/create'], ['title' => 'Create Your Bio Sketch', 'class' => 'flex items-center justify-center gap-xs bg-primary text-on-primary px-lg py-3 rounded-lg font-bold shadow-md hover:shadow-lg transition-all']) ?>
+            <?= Html::a(' <span class="material-symbols-outlined">add_circle</span> Create New', ['researcher/create'], ['title' => 'Create Your Bio Sketch', 'class' => 'flex items-center justify-center gap-xs bg-primary text-on-primary px-lg py-3 rounded-lg font-bold shadow-md hover:shadow-lg transition-all']) ?>
         <?php endif; ?>
 
     </div>
@@ -158,14 +158,14 @@ $this->title = 'List of Pulished BioSketches';
                                     ) ?>
 
                                     <?php if (Yii::$app->user->can(RbacHelper::PERM_UPDATE, ['researcher' => $model])): ?>
-                                    <?= Html::a(
-                                        '<span class="material-symbols-outlined">edit</span>',
-                                        ['researcher/update', 'id' => $model->id],
-                                        [
-                                            'class' => 'p-2 hover:bg-primary-container hover:text-on-primary-container rounded transition-colors',
-                                            'title' => 'Edit'
-                                        ]
-                                    ) ?>
+                                        <?= Html::a(
+                                            '<span class="material-symbols-outlined">edit</span>',
+                                            ['researcher/update', 'id' => $model->id],
+                                            [
+                                                'class' => 'p-2 hover:bg-primary-container hover:text-on-primary-container rounded transition-colors',
+                                                'title' => 'Edit'
+                                            ]
+                                        ) ?>
                                     <?php endif; ?>
 
                                     <!-- report button -->
@@ -177,6 +177,22 @@ $this->title = 'List of Pulished BioSketches';
                                             'title' => 'View Report'
                                         ]
                                     ) ?>
+
+                                    <!-- Delete Biosketch -->
+                                    <?php if (Yii::$app->user->can(RbacHelper::PERM_DELETE, ['researcher' => $model])): ?>
+                                        <?= Html::a(
+                                            '<span class="material-symbols-outlined">delete</span>',
+                                            ['researcher/delete', 'id' => $model->id],
+                                            [
+                                                'class' => 'p-2 hover:bg-primary-container hover:text-on-primary-container rounded transition-colors',
+                                                'title' => 'Delete',
+                                                'data' => [
+                                                    'method' => 'post',
+                                                    'confirm' => 'Are you sure you want to delete this item?'
+                                                ]
+                                            ]
+                                        ) ?>
+                                    <?php endif; ?>
 
                                 </div>
 

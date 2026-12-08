@@ -47,6 +47,7 @@ class SignupForm extends Model
             ['email', 'email'],
             ['email', 'string', 'max' => 255],
             ['email', 'unique', 'targetClass' => User::class, 'message' => 'This email address has already been taken.'],
+            ['email', 'validateEmailDomain', 'skipOnError' => true],
 
             ['password', 'required'],
             ['password', 'string', 'min' => Yii::$app->params['user.passwordMinLength']],
@@ -323,5 +324,47 @@ class SignupForm extends Model
             'department' => $department,
             'departmentCode' => $departmentCode,
         ];
+    }
+
+    /**
+     * Inline validator: the email domain must be one of the configured organisation domains.
+     */
+    public function validateEmailDomain(string $attribute): void
+    {
+        $allowed = Yii::$app->params['signup.allowedEmailDomains'] ?? [];
+        if ($allowed === []) {
+            return; // no restriction configured
+        }
+
+        if (!self::isAllowedEmailDomain($this->$attribute, $allowed)) {
+            $this->addError(
+                $attribute,
+                'Please sign up with your organisation email address (' .
+                implode(', ', array_map(static fn(string $d) => '@' . $d, $allowed)) . ').'
+            );
+        }
+    }
+
+    /**
+     * True when the email's domain equals an allowed domain or is a subdomain of one.
+     *
+     * @param string[] $allowed normalised, lowercase domains without a leading dot
+     */
+    public static function isAllowedEmailDomain(string $email, array $allowed): bool
+    {
+        $at = strrpos($email, '@');
+        if ($at === false) {
+            return false;
+        }
+
+        $domain = strtolower(rtrim(substr($email, $at + 1), '.'));
+
+        foreach ($allowed as $allowedDomain) {
+            if ($domain === $allowedDomain || str_ends_with($domain, '.' . $allowedDomain)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

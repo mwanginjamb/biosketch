@@ -53,11 +53,11 @@ class SiteController extends Controller
         return [
             'access' => [
                 'class' => AccessControl::class,
-                'only' => ['logout', 'signup', 'lookup-employee', 'index', 'users', 'view', 'create', 'update', 'delete'],
+                'only' => ['logout', 'signup', 'lookup-employee', 'index', 'users', 'view', 'create', 'update', 'delete', 'public-list'],
                 'rules' => [
                     [
                         // Employee lookup only exists to prefill the signup form.
-                        'actions' => ['signup', 'lookup-employee'],
+                        'actions' => ['signup', 'lookup-employee', 'public-list'],
                         'allow' => true,
                         'roles' => ['?'],
                     ],
@@ -119,6 +119,18 @@ class SiteController extends Controller
         }
     }
 
+    // Public list for integrators
+
+    public function actionPublicList(): string|Response
+    {
+        $this->layout = 'list';
+        // Get All researcher models
+        $researchers = Researcher::find()->with('user')->all();
+        return $this->render('public-list', [
+            'models' => $researchers
+        ]);
+    }
+
     /**
      * Lists system users with their roles (RBAC administration).
      */
@@ -129,6 +141,30 @@ class SiteController extends Controller
         return $this->render('users', [
             'users' => User::find()->orderBy(['username' => SORT_ASC])->all(),
         ]);
+    }
+
+    // Delete a user account by admin
+    public function actionDeleteUser(int $userId): Response
+    {
+        $user = User::findOne($userId);
+        if ($user === null) {
+            throw new BadRequestHttpException('User not found.');
+        }
+
+        if (!Yii::$app->user->can(RbacHelper::ROLE_ADMIN)) {
+            throw new BadRequestHttpException('You do not have permission to delete users.');
+        }
+
+        // Prevent deleting self
+        if ((int) Yii::$app->user->id === (int) $userId) {
+            throw new BadRequestHttpException('You cannot delete your own account.');
+        }
+
+        $user->delete();
+
+        Yii::$app->session->setFlash('success', 'User deleted successfully.');
+
+        return $this->redirect(['site/users']);
     }
 
     public function actionHome(): string
